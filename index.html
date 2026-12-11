@@ -136,7 +136,7 @@ function mate(i){const sh=["#e0813f","#3aa37b","#8a5cd6","#d6586b"][i%4],hr=["#2
    2. Vào Extensions > Apps Script, xoá code mẫu, dán đoạn code .gs mình gửi kèm, Lưu.
    3. Deploy > New deployment > chọn "Web app" > Execute as: Me > Who has access: Anyone > Deploy.
    4. Copy "Web app URL" rồi dán thay vào SHEET_API bên dưới. */
-const SHEET_API = "https://script.google.com/macros/s/AKfycbxXM0GtE1Dr8CxdWH0RpY5V1B3s9CKwW5qOXGpj3MzoXusSAzKGASKrBFtEonhybKNd/exec";
+const SHEET_API = "https://script.google.com/macros/s/AKfycbxZbAgRNP2UgGH7Z5pfTH3xOHpjEUtj3ktDhQtwxk5SDrP-P14g7jMr9pPMiUO-8qzG/exec";
 let UID=localStorage.getItem("sgv_uid")||"";
 if(!UID){UID=(crypto.randomUUID?crypto.randomUUID():("u"+Date.now()+Math.random().toString(16).slice(2)));try{localStorage.setItem("sgv_uid",UID)}catch(e){}}
 const READY=Promise.resolve();
