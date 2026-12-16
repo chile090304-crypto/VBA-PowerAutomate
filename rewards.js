@@ -206,7 +206,9 @@
     confetti(26);
     beep([523, 659, 784]);
 
-    const head = `<b class="hd" style="font-size:22px">🎁 Quà nhanh tay!</b><p>Đúng trong <b>${secs.toFixed(1)}s</b>${sup ? " ⚡ <b>SIÊU NHANH</b>" : ""}. Chọn 1 phần thưởng:</p>`;
+    const qt = $("#qtm");
+    if (qt) qt.textContent = "⏱ " + secs.toFixed(1) + "s ✔";   // chốt thời gian trả lời
+    const head = `<b class="hd" style="font-size:22px">🎁 Quà nhanh tay!</b><p>Đúng trong <b>${secs.toFixed(1)}s</b>${sup ? " ⚡ <b>SIÊU NHANH</b>" : ""}. <small>⏸ Đồng hồ đã dừng, cứ thong thả chọn quà nhé.</small><br>Chọn 1 phần thưởng:</p>`;
     const finish = html => {
       box.innerHTML = html;
       nx.style.display = "";
