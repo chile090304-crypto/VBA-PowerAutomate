@@ -1,392 +1,273 @@
-/* =====================================================================
-   rewards.js — Thưởng "nhanh tay" ở câu 3, 7, 9 + chức năng rủ đồng nghiệp
-   Cách dùng: đặt file này cùng thư mục với index.html, rồi thêm 1 dòng
-       <script src="rewards.js"></script>
-   NGAY TRƯỚC thẻ </body> (sau thẻ <script> chính của game).
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sếp giao việc – VBA & Power Automate</title>
+<meta name="claude:search" content="Trò chơi hỏi đáp văn phòng theo cấp bậc. Người chơi vào vai nhân viên nhận việc từ sếp, trả lời câu hỏi về VBA và Power Automate để tự động hóa xuất PDF và gửi PO cho nhà cung cấp, xử lý sự cố và trao đổi với nhà cung cấp. Có nhân vật sếp, đồng nghiệp, đồng hồ giờ tan ca và bảng xếp hạng. Giống game quiz đố vui nhóm.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{--bg:#e8eef8;--card:#fff;--ink:#16233b;--mut:#5b6b88;--line:#cfd9ea;--red:#e4002b;--vba:#1f9d55;--pa:#5b4bdb;--note:#ffe27a;--noteink:#4a3b00;--ok:#d9f5e5;--bad:#fde0e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1830;--card:#182544;--ink:#eaf0ff;--mut:#9fb0d3;--line:#2c3c66;--note:#f3d55b;--ok:#14452e;--bad:#512029;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1830;--card:#182544;--ink:#eaf0ff;--mut:#9fb0d3;--line:#2c3c66;--note:#f3d55b;--ok:#14452e;--bad:#512029;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.5;min-height:100vh}
+h1,h2,.hd{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;margin:0;line-height:1.15}
+#app{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600;margin-bottom:10px}
+.hud .sp{flex:1}.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.stage{display:flex;gap:12px;align-items:flex-end;margin:10px 0}
+.bossbox{width:112px;flex:none;position:relative;animation:bob 2.4s ease-in-out infinite}
+.bubble{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:12px 14px;font-size:16px;box-shadow:4px 4px 0 var(--ink);animation:pop .35s}
+.bubble:before{content:"";position:absolute;left:-11px;bottom:22px;width:18px;height:18px;background:var(--card);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.ticket{background:var(--card);border:2px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.th{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--note);color:var(--noteink);border-bottom:2px dashed var(--noteink)}
+.th .t{flex:1}.th b{font-size:13px;display:block}.th span{font-size:18px;font-family:"Baloo 2",sans-serif;font-weight:800}
+.mascot{width:58px;flex:none;animation:wig 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.tb{padding:14px}.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 9px;font:inherit;font-size:15px;cursor:pointer;transition:transform .12s,border-color .12s}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateX(3px)}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--pa);outline-offset:2px}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt.ok{background:var(--ok);border-color:var(--vba)}.opt.no{background:var(--bad);border-color:var(--red);animation:shake .4s}
+.opt:disabled{cursor:default}
+.fb{margin-top:6px;padding:12px;border-radius:12px;background:var(--bg);border:2px solid var(--line);display:flex;gap:10px;font-size:15px;animation:pop .3s}
+.fb .mascot{width:46px;animation:none}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 22px;font:800 18px "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 0 #8f0019;margin-top:12px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f0019}
+.center{text-align:center}.center .bossbox{margin:6px auto 0;width:150px}
+h1{font-size:34px;margin:10px 0 6px}.lead{color:var(--mut);max-width:46ch;margin:0 auto 14px}
+.tools{display:flex;justify-content:center;gap:18px;margin:12px 0}.tools div{font-size:13px;font-weight:600;width:84px}.tools .mascot{width:70px;margin:0 auto 2px;display:block}
+input{font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);width:min(320px,100%);text-align:center}
+.big{font-size:56px;font-family:"Baloo 2",sans-serif;font-weight:800;color:var(--red);line-height:1}
+.stats{display:flex;justify-content:center;gap:22px;margin:10px 0;font-weight:600}
+.fx{position:fixed;pointer-events:none;font-size:24px;z-index:9;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.desk{display:flex;align-items:flex-end;gap:10px;margin:0 0 12px}
+.emp{width:84px;flex:none;animation:bob 2s ease-in-out infinite}
+.say{background:var(--note);color:var(--noteink);border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600;margin-bottom:18px;animation:pop .3s}
+.jump{animation:jump .6s ease-out!important}.wob{animation:shake .5s 2!important}
+.toast{position:fixed;left:50%;top:22%;font:800 34px "Baloo 2",sans-serif;color:var(--red);text-shadow:2px 2px 0 var(--ink);z-index:10;pointer-events:none;animation:toast 1.1s ease-out forwards;white-space:nowrap}
+@keyframes jump{30%{transform:translateY(-34px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-12px)}}
+@keyframes toast{0%{transform:translate(-50%,20px) scale(.5);opacity:0}25%{transform:translate(-50%,0) scale(1.15);opacity:1}100%{transform:translate(-50%,-50px) scale(1);opacity:0}}
+body.flash{animation:fl .6s}@keyframes fl{30%{background:#c8f7da}}
+:root{--wall:#d3def0;--floor:#a9b8d3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wall:#223259;--floor:#131d38}}
+:root[data-theme="dark"]{--wall:#223259;--floor:#131d38}
+.scene{position:relative;border:2px solid var(--ink);border-radius:16px;padding:70px 12px 8px;margin:10px 0 14px;background:linear-gradient(var(--wall) 0 80%,var(--floor) 80%);overflow:hidden}
+.scene .stage{margin:0 0 6px}.scene .desk{margin:0}
+.win{position:absolute;top:8px;left:12px;width:128px;height:54px;border:3px solid var(--ink);border-radius:8px;display:grid;place-items:center;font:800 13px "Baloo 2",sans-serif;color:#fff;text-shadow:1px 1px 0 #0007;transition:background .6s}
+.clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:0 12px;font:800 16px "Baloo 2",sans-serif}
+.plant{position:absolute;right:12px;top:6px;font-size:34px}
+.deskitems{position:absolute;right:14px;bottom:8px;font-size:26px}
+.gsel{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+.gb{font:inherit;font-weight:600;padding:8px 16px;border-radius:20px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}.gb.on{background:var(--pa);color:#fff}
+@media (max-width:460px){.win{width:96px;font-size:11px}.mate{width:54px!important}}
+.scene{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:6px 8px;background:linear-gradient(var(--wall) 0 44%,var(--floor) 44%)}
+.scene .stage,.scene .desk{display:contents}
+.crew{grid-row:1;grid-column:1/-1;display:flex;justify-content:space-around;align-items:flex-end}
+.mate{width:66px;animation:type .6s ease-in-out infinite}
+@keyframes type{50%{transform:translateY(2px)}}
+.scene .bubble{grid-row:2;grid-column:1/-1;margin-top:6px}
+.scene .bubble:before{left:34px;bottom:-11px;border-left:0;border-right:2px solid var(--ink)}
+.scene .bossbox{grid-row:3;grid-column:1}
+.scene .say{grid-row:3;grid-column:2;align-self:center;margin:0 0 18px;text-align:center}
+.scene .emp{grid-row:3;grid-column:3}
+.deskitems{display:none}
 
-   Quy tắc:
-   - Trả lời ĐÚNG và trong vòng CFG.fast giây ở các câu CFG.rewardQ (câu 3, 7, 9)
-     => được chọn 1 trong 3 phần thưởng:
-        1) 💰 Cộng điểm
-        2) ⏰ Tan ca sớm hơn N phút (so với mốc 16:00), mỗi phút sớm = ptsPerMin điểm
-        3) 😈 Rủ 1 đồng nghiệp trong phòng "làm gì đó" => người bị rủ tan ca muộn + bị trừ điểm
-   - Trả lời trong CFG.superFast giây => SIÊU NHANH, phần thưởng 1 và 2 được nhân đôi (hoặc gần gấp đôi).
-   ===================================================================== */
-(function () {
-  "use strict";
-
-  /* ---------- CẤU HÌNH (đổi số ở đây cho vừa ý) ---------- */
-  const CFG = {
-    rewardQ: [2, 6, 8],     // vị trí câu hỏi (bắt đầu từ 0): câu 3, 7, 9
-    fast: 10,               // đúng trong <= số giây này mới được nhận quà
-    superFast: 5,           // <= số giây này là "siêu nhanh"
-    pts: 100,               // quà 1: điểm cộng (siêu nhanh x2)
-    early: 6,               // quà 2: số phút tan sớm
-    earlySuper: 10,         // quà 2 khi siêu nhanh
-    ptsPerMin: 15           // mỗi phút tan sớm hơn 16:00 được bao nhiêu điểm
-  };
-  // Hoạt động để rủ. m = phút tan ca bị muộn thêm, p = điểm bị trừ.
-  // (Số thật do Apps Script quyết định, giữ 2 bên giống nhau cho đỡ nhầm.)
-  const ACTS = [
-    { id: "tr", ic: "☕", t: "Rủ order trà sữa", lbl: "order trà sữa", m: 5, p: 50 },
-    { id: "hc", ic: "🗣️", t: "Rủ hóng chuyện", lbl: "hóng chuyện", m: 8, p: 80 },
-    { id: "av", ic: "🍜", t: "Rủ ăn vặt cả nhóm", lbl: "ăn vặt cả nhóm", m: 6, p: 60 },
-    { id: "gl", ic: "😆", t: "Rủ trò chuyện giải lao", lbl: "trò chuyện giải lao", m: 4, p: 40 },
-    { id: "nl", ic: "🎄", t: "Rủ chụp hình Noel", lbl: "chụp hình Noel", m: 6, p: 60 }
-  ];
-
-  /* ---------- CSS ---------- */
-  const css = `
-.rwhint{background:var(--note);color:var(--noteink);border:2px dashed var(--noteink);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:600;margin:0 0 10px;animation:pop .3s}
-.rw{margin-top:12px;padding:12px;border:3px dashed var(--red);border-radius:16px;background:var(--note);color:var(--noteink);animation:rwin .55s}
-.rw .opt{background:var(--card);color:var(--ink)}
-.rw .opt:disabled{opacity:.55}
-.rw small{color:var(--mut)}
-.rw p{margin:4px 0 10px}
-.rw .btn{font-size:15px;padding:8px 16px;margin-top:6px}
-.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor;box-shadow:none}
-.rwmiss{margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--bad);font-size:14px;font-weight:600;animation:pop .3s}
-.pgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
-.pcard{width:86px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:6px 4px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,border-color .12s}
-.pcard:hover:not(:disabled){border-color:var(--red);transform:translateY(-3px)}
-.pcard:focus-visible,.rw .btn:focus-visible{outline:3px solid var(--pa);outline-offset:2px}
-.pcard .av{width:48px}
-.pcard span{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pcard small{font-weight:400}
-@keyframes rwin{from{transform:scale(.8) rotate(-2deg);opacity:0}60%{transform:scale(1.04)}}
-.cf{position:fixed;top:-16px;width:9px;height:14px;z-index:70;pointer-events:none;animation:cfall 2s linear forwards}
-@keyframes cfall{to{transform:translate3d(var(--dx),108vh,0) rotate(720deg);opacity:.9}}
-.clockdown{animation:cdown .9s}
-@keyframes cdown{30%{transform:translateX(-50%) scale(1.45);background:#c8f7da;color:#1f9d55}}
-.clockup{animation:cup .9s}
-@keyframes cup{20%,60%{transform:translateX(-56%) scale(1.25);background:#fde0e4;color:#e4002b}40%,80%{transform:translateX(-44%) scale(1.25);background:#fde0e4;color:#e4002b}}
-.ovl{position:fixed;inset:0;background:rgba(10,16,35,.62);z-index:80;display:grid;place-items:center;padding:16px;animation:ovin .25s}
-.inv{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:20px 18px;max-width:380px;width:100%;text-align:center;animation:invin .55s}
-.inv .invic{font-size:64px;line-height:1;display:inline-block;animation:wig .6s ease-in-out infinite}
-.inv h3{font-size:22px;margin:8px 0}
-.inv p{margin:4px 0}
-.inv .cost{display:flex;gap:10px;justify-content:center;margin:12px 0;font:800 17px "Baloo 2",sans-serif}
-.inv .cost span{background:var(--bad);border-radius:12px;padding:4px 12px}
-@keyframes ovin{from{opacity:0}}
-@keyframes invin{from{transform:translateY(-90px) scale(.8);opacity:0}70%{transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){.cf{display:none}}
-`;
-  const st = document.createElement("style");
-  st.textContent = css;
-  document.head.appendChild(st);
-
-  /* ---------- tiện ích ---------- */
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const X = () => S.x || (S.x = { early: 0, bonus: 0, sent: [], recv: 0, late: 0, lost: 0 });
-
-  function confetti(n) {
-    const cols = ["#e4002b", "#1f9d55", "#ffe27a", "#5b4bdb", "#ff8fa3", "#2bb3b3"];
-    for (let k = 0; k < (n || 44); k++) {
-      const d = document.createElement("i");
-      d.className = "cf";
-      d.style.left = Math.random() * 100 + "vw";
-      d.style.background = cols[k % cols.length];
-      d.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
-      d.style.animationDuration = (1.4 + Math.random() * 1.4) + "s";
-      d.style.animationDelay = Math.random() * .3 + "s";
-      document.body.appendChild(d);
-      setTimeout(() => d.remove(), 3300);
-    }
-  }
-  function emojiBurst(el, list, n, down) {
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    for (let k = 0; k < n; k++) {
-      const s = document.createElement("span");
-      s.className = "fx";
-      s.textContent = list[k % list.length];
-      s.style.left = (down ? Math.random() * innerWidth : r.left + r.width / 2) + "px";
-      s.style.top = (down ? 40 : r.top + r.height / 2) + "px";
-      s.style.setProperty("--x", (Math.random() * 280 - 140) + "px");
-      s.style.setProperty("--y", (down ? 260 + Math.random() * 200 : -70 - Math.random() * 140) + "px");
-      s.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
-      document.body.appendChild(s);
-      setTimeout(() => s.remove(), 950);
-    }
-  }
-  function beep(freqs) {
-    try {
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return;
-      const ctx = beep.c || (beep.c = new C());
-      if (ctx.state === "suspended") ctx.resume();
-      let t = ctx.currentTime;
-      freqs.forEach(f => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(.0001, t);
-        g.gain.exponentialRampToValueAtTime(.15, t + .02);
-        g.gain.exponentialRampToValueAtTime(.0001, t + .18);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(t); o.stop(t + .2);
-        t += .11;
-      });
-    } catch (e) { }
-  }
-  function clockFx(cls) {
-    const c = $(".clock");
-    if (!c) return;
-    c.classList.remove("clockdown", "clockup");
-    void c.offsetWidth;
-    c.classList.add(cls);
-    setTimeout(() => c.classList.remove(cls), 1000);
-  }
-
-  /* ---------- 1. Đồng hồ câu hỏi + gợi ý câu thưởng ---------- */
-  function updQ() {
-    const e = $("#qtm");
-    if (!e) return;
-    const s = (Date.now() - qStart) / 1000;
-    const rq = CFG.rewardQ.includes(S.i);
-    e.textContent = "⏱ " + Math.floor(s) + "s" + (rq ? (s <= CFG.fast ? " 🎁" : " 🎁✖") : "");
-  }
-
-  const _mission = window.mission;
-  window.mission = function () {
-    _mission();
-    startInbox();
-    const inEv = EV[S.i] && !S.ev[S.i];   // đang ở màn sự cố thì chưa gắn gì
-    if (inEv) return;
-    if (CFG.rewardQ.includes(S.i)) {
-      const tb = $(".tb");
-      if (tb) tb.insertAdjacentHTML("afterbegin",
-        `<div class="rwhint">🎁 <b>Câu thưởng!</b> Trả lời đúng trong ≤ ${CFG.fast}s để chọn quà: cộng điểm, tan ca sớm hoặc rủ đồng nghiệp.</div>`);
-    }
-    clearInterval(qTimer);
-    updQ();
-    qTimer = setInterval(updQ, 1000);
-  };
-
-  /* ---------- 2. Sau khi trả lời: xét thưởng ---------- */
-  const _ans = window.ans;
-  window.ans = function (i, btn) {
-    const good = !!(fix[i] && fix[i].ok);
-    const secs = (Date.now() - qStart) / 1000;
-    const idx = S.i;
-    _ans(i, btn);
-    if (CFG.rewardQ.includes(idx) && good) rewardFlow(secs);
-  };
-
-  function rewardFlow(secs) {
-    const nx = $("#nx");
-    if (!nx || S.m >= 180) return;
-    if (secs > CFG.fast) {
-      nx.insertAdjacentHTML("beforebegin",
-        `<div class="rwmiss">🎁 Câu thưởng: bạn đúng nhưng mất ${secs.toFixed(1)}s (cần ≤ ${CFG.fast}s) nên chưa nhận được quà. Câu sau nhanh tay hơn nhé!</div>`);
-      return;
-    }
-    const sup = secs <= CFG.superFast;
-    const pts = CFG.pts * (sup ? 2 : 1);
-    const em = sup ? CFG.earlySuper : CFG.early;
-    const ep = em * CFG.ptsPerMin;
-
-    nx.style.display = "none";
-    const box = document.createElement("div");
-    box.className = "rw";
-    box.id = "rw";
-    nx.before(box);
-    confetti(26);
-    beep([523, 659, 784]);
-
-    const head = `<b class="hd" style="font-size:22px">🎁 Quà nhanh tay!</b><p>Đúng trong <b>${secs.toFixed(1)}s</b>${sup ? " ⚡ <b>SIÊU NHANH</b>" : ""}. Chọn 1 phần thưởng:</p>`;
-    const finish = html => {
-      box.innerHTML = html;
-      nx.style.display = "";
-      nx.focus();
-      if (ROOM) pushProgress(false);
-    };
-
-    function menu() {
-      box.innerHTML = head +
-        `<button class="opt" data-r="pts"><span class="k">💰</span><span><b>Cộng điểm +${pts}</b><br><small>Điểm cộng thẳng vào bảng xếp hạng</small></span></button>` +
-        `<button class="opt" data-r="early"><span class="k">⏰</span><span><b>Tan ca sớm hơn ${em} phút</b><br><small>Sớm hơn mốc 16:00 nên được +${ep} điểm (${CFG.ptsPerMin} điểm mỗi phút)</small></span></button>` +
-        `<button class="opt" data-r="inv"${ROOM ? "" : " disabled"}><span class="k">😈</span><span><b>Rủ một đồng nghiệp “làm gì đó”</b><br><small>${ROOM ? "Người bị rủ sẽ tan ca muộn hơn và bị trừ điểm" : "Chỉ dùng được khi chơi trong phòng nhóm (nhập mã phòng lúc vào game)"}</small></span></button>`;
-      box.querySelectorAll(".opt").forEach(b => b.onclick = () => choose(b.dataset.r));
-    }
-
-    function choose(r) {
-      if (r === "pts") {
-        S.score += pts; X().bonus += pts;
-        tick();
-        confetti(60); beep([784, 988, 1175]);
-        toast("💰 +" + pts + " điểm!");
-        emojiBurst(box, ["💰", "🪙", "✨", "🎉"], 18);
-        finish(`<b class="hd" style="font-size:20px">💰 +${pts} điểm!</b><p>Tổng điểm của bạn bây giờ là <b>${S.score}</b>.</p>`);
-      } else if (r === "early") {
-        const mins = Math.min(em, Math.max(0, S.m));
-        const gain = mins * CFG.ptsPerMin;
-        S.m -= mins; S.score += gain;
-        const x = X(); x.early += mins; x.bonus += gain;
-        tick(); clockFx("clockdown");
-        confetti(40); beep([880, 1047, 1319]);
-        toast("⏰ Tan ca sớm " + mins + " phút! +" + gain);
-        emojiBurst($(".clock") || box, ["⏰", "🏃", "🏠", "🎉"], 16);
-        const ahead = Math.max(0, 120 - S.m);
-        finish(`<b class="hd" style="font-size:20px">⏰ Tan ca sớm hơn ${mins} phút!</b><p>Dự kiến tan ca lúc <b>${clk()}</b>, sớm hơn mốc 16:00 là <b>${ahead} phút</b>. Bạn được <b>+${gain} điểm</b>.</p>`);
-      } else if (r === "inv") {
-        actMenu();
-      }
-    }
-
-    function actMenu() {
-      box.innerHTML = head + `<p><b>😈 Chọn hoạt động để rủ:</b></p>` +
-        ACTS.map(a => `<button class="opt" data-a="${a.id}"><span class="k">${a.ic}</span><span><b>${a.t}</b><br><small>Người bị rủ: tan ca muộn thêm ${a.m} phút, -${a.p} điểm</small></span></button>`).join("") +
-        `<button class="btn ghost" id="rwbk">← Chọn quà khác</button>`;
-      box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => pickTarget(ACTS.find(a => a.id === b.dataset.a)));
-      box.querySelector("#rwbk").onclick = menu;
-    }
-
-    async function pickTarget(act) {
-      box.innerHTML = head + `<p>Đang tìm đồng nghiệp trong phòng…</p>`;
-      const rows = await roomList(ROOM);
-      const cand = rows.filter(o => o.id !== UID && !o.done);
-      box.innerHTML = head + `<p><b>${act.ic} ${act.t}</b>: chọn người bạn muốn rủ</p>`;
-      if (!cand.length) {
-        box.insertAdjacentHTML("beforeend", `<p>Chưa có đồng nghiệp nào khác đang làm việc để rủ 😅</p>`);
-      } else {
-        const grid = document.createElement("div");
-        grid.className = "pgrid";
-        cand.forEach(o => {
-          const b = document.createElement("button");
-          b.className = "pcard";
-          const color = OUTFITS[hashId(String(o.id || "")) % OUTFITS.length];
-          b.innerHTML = `<div class="av">${waitAvatar(o.g == "f" ? "f" : "m", color)}</div><span></span><small></small>`;
-          b.querySelector("span").textContent = String(o.name || "?").slice(0, 12);
-          b.querySelector("small").textContent = o.score + " điểm";
-          b.onclick = () => send(act, o);
-          grid.appendChild(b);
-        });
-        box.appendChild(grid);
-        const rnd = document.createElement("button");
-        rnd.className = "btn ghost";
-        rnd.textContent = "🎲 Rủ ngẫu nhiên";
-        rnd.onclick = () => send(act, cand[Math.floor(Math.random() * cand.length)]);
-        box.appendChild(rnd);
-        box.appendChild(document.createTextNode(" "));
-      }
-      const bk = document.createElement("button");
-      bk.className = "btn ghost";
-      bk.textContent = "← Chọn hoạt động khác";
-      bk.onclick = actMenu;
-      box.appendChild(bk);
-    }
-
-    async function send(act, o) {
-      box.querySelectorAll("button").forEach(b => b.disabled = true);
-      const note = document.createElement("p");
-      note.textContent = "Đang gửi lời rủ…";
-      box.appendChild(note);
-      const r = await sendInvite(act, o);
-      if (r && r.ok) {
-        X().sent.push({ to: o.name, ic: act.ic, lbl: act.lbl });
-        emojiBurst(box, [act.ic, "😈", "🤭"], 18);
-        beep([660, 880, 660]);
-        toast(act.ic + " Đã rủ " + String(o.name).slice(0, 12) + "!");
-        finish(`<b class="hd" style="font-size:20px">${act.ic} Đã rủ ${esc(o.name)} ${esc(act.lbl)}!</b><p>${esc(o.name)} sẽ tan ca muộn thêm <b>${act.m} phút</b> và bị trừ <b>${act.p} điểm</b> 😈</p>`);
-        return;
-      }
-      const msg = r && r.error === "limit" ? "Bạn này đã bị rủ đủ nhiều lần rồi, tội nghiệp! Chọn người khác nhé."
-        : r && r.error === "done" ? "Bạn này đã làm xong việc rồi, chọn người khác nhé."
-        : r && r.error === "bad action" ? "Apps Script chưa được cập nhật bản mới (thiếu chức năng rủ). Nhờ admin deploy lại nhé."
-        : "Chưa gửi được lời rủ, thử lại hoặc chọn người khác nhé.";
-      await pickTarget(act);
-      box.insertAdjacentHTML("afterbegin", `<div class="rwmiss">${msg}</div>`);
-    }
-
-    menu();
-  }
-
-  async function sendInvite(act, o) {
-    if (!apiOn()) return { error: "net" };
-    try {
-      const r = await fetch(SHEET_API, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ type: "invite", room: ROOM, id: UID, name: S.name, to: o.id, toName: o.name, act: act.id })
-      });
-      return await r.json();
-    } catch (e) { return { error: "net" }; }
-  }
-
-  /* ---------- 3. Người bị rủ: nhận thông báo ---------- */
-  let inboxTimer = null, polling = false, ovlOpen = false;
-  const inQ = [];
-
-  function startInbox() {
-    if (!ROOM || inboxTimer || !apiOn()) return;
-    inboxTimer = setInterval(pollInbox, 3500);
-  }
-  function stopInbox() { clearInterval(inboxTimer); inboxTimer = null; }
-
-  async function pollInbox() {
-    if (polling || !ROOM || !S || S.fin) return;
-    polling = true;
-    try {
-      const r = await fetch(SHEET_API + "?action=inbox&room=" + encodeURIComponent(ROOM) + "&id=" + encodeURIComponent(UID));
-      const a = await r.json();
-      if (Array.isArray(a) && a.length) { inQ.push(...a); showInv(); }
-    } catch (e) { }
-    polling = false;
-  }
-
-  function closeOvl() {
-    const o = $("#ovl");
-    if (o) o.remove();
-    ovlOpen = false;
-  }
-
-  function showInv() {
-    if (ovlOpen || !inQ.length || !S || S.fin) return;
-    const v = inQ.shift();
-    ovlOpen = true;
-    const mins = +v.mins || 0, pen = +v.pen || 0, t0 = Date.now();
-    const x = X();
-    S.m += mins;
-    S.score = Math.max(0, S.score - pen);
-    x.recv++; x.late += mins; x.lost += pen;
-    try { tick(); clockFx("clockup"); } catch (e) { }
-
-    const o = document.createElement("div");
-    o.className = "ovl"; o.id = "ovl";
-    o.setAttribute("role", "alertdialog");
-    o.setAttribute("aria-live", "assertive");
-    o.innerHTML = `<div class="inv"><div class="invic"></div><h3 class="hd"></h3><p>Lỡ vui quá nên việc bị chậm lại rồi…</p><div class="cost"><span>⏰ +${mins} phút</span><span>📉 -${pen} điểm</span></div><button class="btn" id="ivok">Ôi trời, đành chịu 😩</button></div>`;
-    o.querySelector(".invic").textContent = v.icon || "☕";
-    o.querySelector("h3").textContent = (v.fromName || "Đồng nghiệp") + " rủ bạn " + (v.lbl || "đi chơi") + "!";
-    document.body.appendChild(o);
-    emojiBurst(o, [v.icon || "☕", "💦", "😵"], 14, true);
-    beep([392, 330, 262]);
-    const ok = o.querySelector("#ivok");
-    ok.focus();
-    ok.onclick = () => {
-      qStart += Date.now() - t0;          // thời gian đọc thông báo không tính vào giờ trả lời
-      closeOvl();
-      try { tick(); } catch (e) { }
-      if (ROOM) pushProgress(false);
-      setTimeout(showInv, 350);
-    };
-  }
-
-  /* ---------- 4. Màn kết thúc: tóm tắt thưởng / bị rủ ---------- */
-  const _end = window.end;
-  window.end = function (dead) {
-    if (S) S.fin = true;
-    stopInbox();
-    closeOvl();
-    _end(dead);
-    const x = S && S.x;
-    if (!x) return;
-    const lines = [];
-    if (x.bonus) lines.push(`🎁 Quà nhanh tay: <b>+${x.bonus} điểm</b>${x.early ? `, tan ca sớm thêm <b>${x.early} phút</b>` : ""}`);
-    if (!dead && S.m < 120) lines.push(`🌅 Tan ca lúc <b>${clk()}</b>, sớm hơn mốc 16:00 là <b>${120 - S.m} phút</b>`);
-    if (x.sent.length) lines.push(`😈 Bạn đã rủ: ${x.sent.map(s => s.ic + " " + esc(s.to) + " " + esc(s.lbl)).join(", ")}`);
-    if (x.recv) lines.push(`🥲 Bạn bị rủ ${x.recv} lần: tan ca muộn <b>${x.late} phút</b>, mất <b>${x.lost} điểm</b>`);
-    const stats = document.querySelector(".stats");
-    if (stats && lines.length) stats.insertAdjacentHTML("afterend", `<div class="cmp">${lines.map(l => `<div>${l}</div>`).join("")}</div>`);
-  };
+.scene #em{position:relative}.scene #em:before{content:"Bạn";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font:800 12px "Baloo 2",sans-serif;padding:0 9px;border-radius:10px;z-index:1}
+.toast{font-size:clamp(22px,7vw,34px)}
+.lb{margin:16px auto 0;max-width:420px;text-align:left;font-size:14px}.lb:not(:empty):before{content:"🏆 Bảng xếp hạng cả phòng";display:block;font:800 18px "Baloo 2",sans-serif;margin-bottom:6px}
+.lb div{display:flex;gap:8px;padding:5px 10px;border-radius:10px;background:var(--card);border:2px solid var(--line);margin-bottom:4px}.lb b{flex:1}
+.cmp{max-width:440px;margin:12px auto;text-align:left;font-size:14px;font-weight:600}.cmp div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px}.cmp span{float:right}.cmp i{display:block;height:10px;border-radius:6px;background:var(--red);margin-top:4px}.cmp div+div i{background:var(--vba)}.cmp p{margin:6px 0 0;font-weight:400;color:var(--mut)}
+.call{display:flex;gap:12px;align-items:center;margin-bottom:10px}.call .av{position:relative;width:84px;flex:none}.call .av .mate{width:84px;animation:none}.ring{position:absolute;right:-6px;top:-8px;font-size:28px;animation:shake .4s infinite}.call p{margin:4px 0 0}.call+.btn{margin-top:0}
+.mail{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.mail p{margin:4px 0 0}.mail small{color:var(--mut)}
+.msgs div{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;animation:pop .3s}.msgs span{margin-right:6px}
+.qtm{background:var(--note);color:var(--noteink);font:800 13px "Baloo 2",sans-serif;padding:3px 10px;border-radius:12px;align-self:center}
+.wavt{width:100%!important;animation:none!important}
+.ajilogo{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:8px 18px;border-radius:16px;border:3px solid #1f8a4c;box-shadow:3px 3px 0 var(--ink);margin-bottom:14px;position:relative}
+.ajilogo:before,.ajilogo:after{content:"🎄";position:absolute;top:50%;transform:translateY(-50%);font-size:20px}
+.ajilogo:before{left:-30px}.ajilogo:after{right:-30px}
+.opt small{color:var(--mut)}
+.snowlayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.snow{position:absolute;top:-30px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.25);animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translateY(110vh) translateX(var(--sx,0));opacity:.2}}
+.xmasbar{position:fixed;top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(135deg,#1f8a4c 0 18px,#fff 18px 28px,#e4002b 28px 46px,#fff 46px 56px);z-index:40;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.walk{animation:walk 1.8s ease-out,bob 2.4s 1.8s ease-in-out infinite!important}
+@keyframes walk{from{transform:translateX(-320px)}25%{transform:translateX(-240px) translateY(-8px)}40%{transform:translateX(-160px)}55%{transform:translateX(-90px) translateY(-8px)}75%{transform:translateX(-30px)}to{transform:none}}
+@keyframes bob{50%{transform:translateY(-5px)}}@keyframes wig{50%{transform:rotate(5deg)}}
+@keyframes pop{from{transform:scale(.92);opacity:0}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (max-width:460px){.bossbox{width:84px}.stage{gap:8px}.q{font-size:17px}h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*,.jump,.wob,.toast,.walk,.mate,.snow{animation:none!important;transition:none!important}.snowlayer{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$("#app");
+(function xmasDecor(){
+const bar=document.createElement("div");bar.className="xmasbar";document.body.appendChild(bar);
+const layer=document.createElement("div");layer.className="snowlayer";document.body.appendChild(layer);
+const flakes=["❄️","❅","❆","✨"];
+for(let i=0;i<22;i++){const s=document.createElement("span");s.className="snow";s.textContent=flakes[i%flakes.length];
+const left=Math.random()*100,dur=8+Math.random()*10,delay=Math.random()*-18,size=12+Math.random()*14,sx=(Math.random()*60-30)+"px";
+s.style.left=left+"vw";s.style.fontSize=size+"px";s.style.animationDuration=dur+"s";s.style.animationDelay=delay+"s";s.style.setProperty("--sx",sx);
+layer.appendChild(s)}
 })();
+const Q=[
+{t:"ANY",b:"Kỳ này có hàng chục NCC. Làm tay xuất PDF rồi gửi mail mất khoảng 125 phút. Em tìm cách nào nhanh hơn cho sếp!",q:"Cách nào giảm thời gian đáng kể mà không tốn thêm chi phí?",o:["VBA xuất PDF hàng loạt + Power Automate gửi email tự động","Thuê thêm người nhập tay cho kịp","Chia việc, mỗi người gửi vài NCC bằng Outlook","Làm tăng ca đến tối"],e:"Quy trình tự động chỉ còn khoảng 10–15 phút mỗi lần, tiết kiệm khoảng 85–90% thời gian, lại dùng ngay Excel và Office."},
+{t:"VBA",b:"Anh vừa viết xong macro xuất PDF. Lưu file Excel này cho đúng định dạng để chạy được nhé!",q:"File Excel chứa macro VBA phải lưu ở định dạng nào?",o:[".xlsm (Excel Macro-Enabled)",".xlsx (Excel thường)",".csv",".pdf"],e:"File phải được chuyển sang macro (.xlsm), nếu không code VBA không được lưu và không chạy."},
+{t:"VBA",b:"Thư mục PDF đang lộn xộn. Sếp muốn nhìn tên file là biết ngay của NCC nào!",q:"VBA đặt tên file PDF cho từng NCC theo quy tắc nào?",o:["Mã viết tắt NCC + hậu tố cố định + “.pdf”","Book1, Book2, Book3…","Tên người chạy macro + ngày giờ","Tự gõ tay từng tên"],e:"Đặt tên chuẩn hóa giúp kiểm soát đã xuất đủ file chưa, tránh trùng lặp và dễ tra cứu."},
+{t:"PA",b:"Giờ tới khâu gửi PO. Sếp không muốn bấm nút chạy flow bằng tay. Có PDF mới là flow phải tự chạy!",q:"Trigger nào giúp flow tự chạy khi có file PDF mới trong folder?",o:["When a file is created (theo dõi folder chứa PDF)","Manually trigger a flow","When a new email arrives","Recurrence mỗi giây"],e:"Theo dõi folder chứa PDF: có file mới thì flow tự khởi chạy."},
+{t:"PA",b:"Tên file là MãNCC_SốPO. Flow phải biết file này của NCC nào để tìm email chứ!",q:"Dùng gì để tách mã NCC từ tên file?",o:["Compose + hàm split()","Delete a file","Create a team","Terminate"],e:"Compose với split() tách tên file để lấy mã NCC, dùng cho bước tra cứu email."},
+{t:"PA",b:"Có mã NCC rồi. Giờ tra bảng DanhsachNCC lấy đúng email, đừng gửi nhầm nhà cung cấp!",q:"Điều kiện Filter Query khi List rows present in a table?",o:["SupplierID eq Mã NCC","Email eq Mã NCC","SupplierID ne Mã NCC","Vendor Name eq SoPO"],e:"Chỉ giữ dòng có SupplierID khớp Mã NCC. Lưu ý: NCC nhiều email thì nhập dạng email1 ; email2 ; email3."},
+{t:"PA",b:"Bữa trước NCC báo nhận mail mà không thấy file PO đâu cả. Em kiểm tra lại giúp sếp!",q:"Trong Send an email (V2), phải bật gì để PO được đính kèm đúng?",o:["Attachments Name & Content","Importance = High","Reply-To trống","Is HTML = No"],e:"Nhớ bật Attachments Name & Content, rồi kiểm tra PDF đã đính kèm đúng. Trước khi chạy thật nhớ xóa dòng TEST."},
+{t:"PA",b:"NCC phản hồi xác nhận PO qua mail. Sếp muốn hệ thống tự nhận, không cần ai trực email!",q:"Flow nhận phản hồi bắt đầu bằng trigger và bộ lọc nào?",o:["When a new email arrives (V3): subject chứa “AVN: PO 45” và có tệp đính kèm","When a file is created","Recurrence + Send email","When an item is deleted"],e:"Lọc subject theo đúng rule đã đặt ở bước gửi mail tự động, và chỉ nhận mail có tệp đính kèm."},
+{t:"PA",b:"Mỗi file xác nhận khi lưu lên SharePoint phải có tên chuẩn để truy vết. Đừng để tên lung tung!",q:"Create file nên đặt tên theo cấu trúc nào?",o:["Supplier Code_PO Number_C (vd: ACC_4500012345_C)","Scan_0001","Ten file goc cua NCC","PO_final_final2"],e:"Đặt lại tên theo chuẩn giúp lưu trữ đồng nhất và dễ tìm trên SharePoint."},
+{t:"PA",b:"Cuối cùng, sếp cần biết ngay khi NCC xác nhận để còn release PO. Báo cho team nhé!",q:"Bước nào để chatbot nhắc PIC check file và release PO?",o:["Post message in a chat or channel (MS Teams)","Create a table","Delete a row","Convert file"],e:"Chatbot gửi tin Teams tức thời, nhắc PIC hoàn thành thao tác. Workflow như một digital coordinator chạy 24/7."}
+];
+const TOOL={VBA:{n:"VBA",c:"var(--vba)",txt:"Bắt buộc dùng VBA"},PA:{n:"Power Automate",c:"var(--pa)",txt:"Bắt buộc dùng Power Automate"},ANY:{n:"VBA + Power Automate",c:"var(--red)",txt:"Bắt buộc dùng VBA + Power Automate"}};
+const LV=["Thực tập sinh","Nhân viên","Chuyên viên","Leader","Trưởng phòng"];
+function boss(m){const sit=SIT;return boss0(m).replace('viewBox="0 0 120 150"','viewBox="0 0 120 200"').replace('<path d="M6 150Q6 108 60 108Q114 108 114 150Z" fill="#2b3a67"/>',(sit?'<rect x="2" y="98" width="116" height="70" rx="20" fill="#7a1f2b"/><rect x="4" y="150" width="112" height="13" rx="6" fill="#5e1520"/>':'')+'<path d="M30 148h24v42H30zM66 148h24v42H66z" fill="#1c2747"/><ellipse cx="40" cy="192" rx="17" ry="6" fill="#111"/><ellipse cx="80" cy="192" rx="17" ry="6" fill="#111"/><path d="M8 150Q6 108 60 108Q114 108 112 150Z" fill="#2b3a67"/><path d="M12 120L8 160M108 120L112 160" stroke="#2b3a67" stroke-width="14" stroke-linecap="round"/><circle cx="8" cy="162" r="6" fill="#f0bd92"/><circle cx="112" cy="162" r="6" fill="#f0bd92"/>').replace('M56 118h8l3 28-7 6-7-6z','M56 118h8l4 30-8 6-8-6z')}
+function boss0(m){const mouth={idle:"M48 84H72",happy:"M44 78Q60 96 76 78",mad:"M44 90Q60 76 76 90"}[m],br={idle:"M36 50L52 50M68 50L84 50",happy:"M36 48Q44 42 52 48M68 48Q76 42 84 48",mad:"M36 44L54 52M84 44L66 52"}[m];
+return `<svg viewBox="0 0 120 150" role="img" aria-label="Sếp"><path d="M6 150Q6 108 60 108Q114 108 114 150Z" fill="#2b3a67"/><path d="M47 108L60 132L73 108Z" fill="#fff"/><path d="M56 118h8l3 28-7 6-7-6z" fill="#e4002b"/><rect x="51" y="96" width="18" height="16" fill="#f0bd92"/><ellipse cx="60" cy="62" rx="34" ry="38" fill="#f5c9a0"/><path d="M25 58Q24 20 60 20Q96 20 95 58Q82 38 60 40Q38 38 25 58Z" fill="#1d1d1d"/><path d="M20 26Q30 -6 70 2Q100 8 98 30Q80 16 54 16Q32 16 20 26Z" fill="#e4002b"/><path d="M14 30Q30 20 60 20Q92 20 100 32Q86 38 60 38Q32 38 14 30Z" fill="#fff"/><circle cx="99" cy="26" r="9" fill="#fff"/><circle cx="44" cy="66" r="11" fill="#fff" fill-opacity=".6" stroke="#1d1d1d" stroke-width="3"/><circle cx="76" cy="66" r="11" fill="#fff" fill-opacity=".6" stroke="#1d1d1d" stroke-width="3"/><path d="M55 66h10" stroke="#1d1d1d" stroke-width="3"/><circle cx="44" cy="66" r="3.5" fill="#1d1d1d"/><circle cx="76" cy="66" r="3.5" fill="#1d1d1d"/><path d="${br}" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round" fill="none"/>${m=="mad"?'<ellipse cx="32" cy="80" rx="6" ry="4" fill="#e4002b" opacity=".5"/><ellipse cx="88" cy="80" rx="6" ry="4" fill="#e4002b" opacity=".5"/><text x="88" y="24" font-size="22">💢</text>':""}${m=="happy"?'<text x="86" y="26" font-size="20">✨</text>':""}<path d="${mouth}" stroke="#7a2a1a" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`}
+function mascot(t,cls){const a=cls?` class="mascot"`:` class="mascot"`;
+if(t=="VBA")return `<svg${a} viewBox="0 0 100 110" role="img" aria-label="Robot VBA"><path d="M50 4v16" stroke="#16233b" stroke-width="4"/><circle cx="50" cy="6" r="5" fill="#e4002b"/><rect x="12" y="20" width="76" height="62" rx="16" fill="#1f9d55" stroke="#16233b" stroke-width="3"/><rect x="22" y="30" width="56" height="30" rx="7" fill="#0d3b24"/><circle cx="38" cy="42" r="4" fill="#7cffb2"/><circle cx="62" cy="42" r="4" fill="#7cffb2"/><path d="M40 52Q50 58 60 52" stroke="#7cffb2" stroke-width="3" fill="none" stroke-linecap="round"/><text x="50" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="monospace">VBA</text><rect x="2" y="44" width="10" height="22" rx="5" fill="#16233b"/><rect x="88" y="44" width="10" height="22" rx="5" fill="#16233b"/><rect x="28" y="84" width="14" height="18" rx="4" fill="#16233b"/><rect x="58" y="84" width="14" height="18" rx="4" fill="#16233b"/></svg>`;
+if(t=="PA")return `<svg${a} viewBox="0 0 100 110" role="img" aria-label="Mascot Power Automate"><path d="M50 10C82 6 96 40 90 68 84 96 54 104 32 94 8 82 6 40 28 22 34 16 42 11 50 10Z" fill="#5b4bdb" stroke="#16233b" stroke-width="3"/><circle cx="36" cy="46" r="10" fill="#fff"/><circle cx="64" cy="46" r="10" fill="#fff"/><circle cx="38" cy="48" r="4.5" fill="#16233b"/><circle cx="66" cy="48" r="4.5" fill="#16233b"/><path d="M38 66Q50 78 62 66" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="50" y="98" text-anchor="middle" font-size="20" fill="#ffe27a">⇄ ✉</text></svg>`;
+return mascot("VBA")}
+function emp(m){if(m=="conf")return emp("sad").replace("💦","❓");let s=emp0(m).replace('viewBox="0 0 100 130"','viewBox="0 0 100 195"').replace('<path d="M14 130Q14 92 50 92Q86 92 86 130Z" fill="#3a6fd8"/>','<rect x="18" y="92" width="64" height="66" rx="12" fill="#8a96b3"/><rect x="14" y="148" width="72" height="9" rx="4" fill="#6b7899"/><path d="M24 150h20v36H24zM56 150h20v36H56z" fill="#2d3a5c"/><ellipse cx="32" cy="188" rx="14" ry="5" fill="#16233b"/><ellipse cx="68" cy="188" rx="14" ry="5" fill="#16233b"/><path d="M14 150Q14 92 50 92Q86 92 86 150Z" fill="#3a6fd8"/>').replace('M22 104L18 124M78 104L82 124','M22 104L30 140M78 104L70 140').replace('</svg>','<rect x="28" y="130" width="44" height="22" rx="3" fill="#2a3550" stroke="#16233b" stroke-width="2"/><circle cx="50" cy="141" r="3" fill="#e4002b"/>'+(m=="happy"?"":'<circle cx="31" cy="141" r="5" fill="#f2c29b"/><circle cx="69" cy="141" r="5" fill="#f2c29b"/>')+'</svg>');if(G=="f")s=s.replace(/#3a6fd8/g,"#c2467a").replace('<circle cx="50" cy="54" r="28" fill="#f2c29b"/>','<path d="M17 50Q6 100 30 108L38 106L34 58ZM83 50Q94 100 70 108L62 106L66 58Z" fill="#3b2a20"/><circle cx="50" cy="54" r="28" fill="#f2c29b"/>').replace('<path d="M45 20L51 6L57 21Z" fill="#3b2a20"/>','<circle cx="73" cy="26" r="6" fill="#ffe27a" stroke="#16233b" stroke-width="1.5"/>');return s}
+function emp0(m){const mo={idle:"M42 64Q50 72 58 64",happy:"M40 60Q50 78 60 60Z",sad:"M42 70Q50 62 58 70"}[m];
+const arms=m=="happy"?'<path d="M24 104L10 72M76 104L90 72" stroke="#3a6fd8" stroke-width="12" stroke-linecap="round"/><circle cx="10" cy="70" r="6" fill="#f2c29b"/><circle cx="90" cy="70" r="6" fill="#f2c29b"/>':'<path d="M22 104L18 124M78 104L82 124" stroke="#3a6fd8" stroke-width="12" stroke-linecap="round"/>';
+const eyes=m=="happy"?'<path d="M34 52Q40 44 46 52M54 52Q60 44 66 52" stroke="#16233b" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="40" cy="53" r="4.5" fill="#16233b"/><circle cx="60" cy="53" r="4.5" fill="#16233b"/><circle cx="41.5" cy="51.5" r="1.5" fill="#fff"/><circle cx="61.5" cy="51.5" r="1.5" fill="#fff"/>'+(m=="sad"?'<path d="M33 44L46 47M67 44L54 47" stroke="#16233b" stroke-width="3" stroke-linecap="round"/>':"");
+return `<svg viewBox="0 0 100 130" role="img" aria-label="Nhân viên"><path d="M14 130Q14 92 50 92Q86 92 86 130Z" fill="#3a6fd8"/>${arms}<path d="M42 92L50 106L58 92Z" fill="#fff"/><path d="M44 94L50 116M56 94L50 116" stroke="#e4002b" stroke-width="2"/><rect x="43" y="114" width="14" height="10" rx="2" fill="#fff" stroke="#16233b" stroke-width="1.5"/><circle cx="50" cy="54" r="28" fill="#f2c29b"/><path d="M21 50Q18 18 50 19Q82 18 79 50Q70 32 50 34Q30 32 21 50Z" fill="#3b2a20"/><path d="M45 20L51 6L57 21Z" fill="#3b2a20"/><rect x="14" y="46" width="9" height="16" rx="4" fill="#16233b"/><rect x="77" y="46" width="9" height="16" rx="4" fill="#16233b"/><path d="M18 48Q18 14 50 14Q82 14 82 48" stroke="#16233b" stroke-width="3" fill="none"/>${eyes}<ellipse cx="32" cy="64" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><ellipse cx="68" cy="64" rx="5" ry="3" fill="#ff8fa3" opacity=".7"/><path d="${mo}" stroke="#7a2a1a" stroke-width="3" stroke-linecap="round" fill="${m=="happy"?"#b3202f":"none"}"/>${m=="sad"?'<text x="70" y="40" font-size="16">💦</text>':""}${m=="happy"?'<text x="68" y="14" font-size="16">✨</text>':""}</svg>`}
+const YES=["Dạ xong rồi sếp ơi! 😎","Easy! Em quen tay rồi ạ 💪","Em sắp được tăng lương rồi 🤑","Máy chạy, em ngồi uống cà phê ☕","Tự động hóa mãi đỉnh! 🚀"],NO=["Ối, em bấm nhầm ạ… 😰","Hic, sếp đừng nhìn em 🙈","Em xin phép đi pha cà phê ☕💦","Lỗi này là do… con chuột! 🐭","Em học lại slide ngay ạ 📚"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}
+function clk(){const t=840+S.m;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
+function sky(){const m=S.m;return m<30?"linear-gradient(#7cc8ff,#d6f0ff)":m<80?"linear-gradient(#ffb866,#ffe3b3)":m<120?"linear-gradient(#5a3d8a,#ff7e5f)":"linear-gradient(#11153a,#3b2f63)"}
+function mate(i){const sh=["#e0813f","#3aa37b","#8a5cd6","#d6586b"][i%4],hr=["#2b1d14","#6b4423","#111","#9a6a3a"][i%4],sk=["#f2c29b","#d9a074","#f5d0b0","#b9825a"][i%4];return `<svg class="mate" style="animation-delay:${i*.25}s" viewBox="0 0 80 100" role="img" aria-label="Đồng nghiệp"><path d="M10 60Q10 38 40 38Q70 38 70 60Z" fill="${sh}"/><circle cx="40" cy="26" r="15" fill="${sk}"/><path d="M25 24Q26 8 40 9Q54 8 55 24Q48 15 40 17Q32 15 25 24Z" fill="${hr}"/><circle cx="34" cy="27" r="2" fill="#16233b"/><circle cx="46" cy="27" r="2" fill="#16233b"/><path d="M36 33Q40 36 44 33" stroke="#7a2a1a" stroke-width="2" fill="none"/><rect x="2" y="58" width="76" height="8" rx="3" fill="#8a6b4a"/><rect x="2" y="66" width="6" height="30" fill="#6b5237"/><rect x="72" y="66" width="6" height="30" fill="#6b5237"/><rect x="20" y="44" width="40" height="16" rx="3" fill="#2a3550"/><circle cx="40" cy="52" r="2.5" fill="#e4002b"/></svg>`}
+/* ===== CẤU HÌNH BẢNG XẾP HẠNG (Google Sheets) =====
+   1. Tạo 1 Google Sheet mới.
+   2. Vào Extensions > Apps Script, xoá code mẫu, dán đoạn code .gs mình gửi kèm, Lưu.
+   3. Deploy > New deployment > chọn "Web app" > Execute as: Me > Who has access: Anyone > Deploy.
+   4. Copy "Web app URL" rồi dán thay vào SHEET_API bên dưới. */
+const SHEET_API = "https://script.google.com/macros/s/AKfycbxZbAgRNP2UgGH7Z5pfTH3xOHpjEUtj3ktDhQtwxk5SDrP-P14g7jMr9pPMiUO-8qzG/exec";
+let UID=localStorage.getItem("sgv_uid")||"";
+if(!UID){UID=(crypto.randomUUID?crypto.randomUUID():("u"+Date.now()+Math.random().toString(16).slice(2)));try{localStorage.setItem("sgv_uid",UID)}catch(e){}}
+const READY=Promise.resolve();
+function apiOn(){return SHEET_API&&SHEET_API.indexOf("https://script.google.com")===0}
+async function nameTaken(n){if(!apiOn())return false;try{const r=await fetch(SHEET_API+"?action=check&name="+encodeURIComponent(n)+"&id="+encodeURIComponent(UID));const d=await r.json();return !!d.taken}catch(e){return false}}
+async function postOnce(){const r=await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:UID,name:S.name,score:S.score,ok:S.ok,lv:arguments[0],clk:clk()})});return r.json().catch(()=>({}))}
+async function save(l){if(!apiOn())return;try{const d=await postOnce(l);if(d&&d.error){await new Promise(r=>setTimeout(r,800));await postOnce(l)}}catch(e){try{await new Promise(r=>setTimeout(r,800));await postOnce(l)}catch(e2){}}}
+async function board(el,n){if(!el)return;if(!apiOn()){el.innerHTML='<p style="font-weight:400;color:var(--mut);margin:4px 0 0">Chưa cấu hình bảng xếp hạng. Xem hướng dẫn SHEET_API trong file.</p>';return}try{const r=await fetch(SHEET_API+"?action=list&n="+(n||10)),rows=await r.json();el.textContent="";if(!Array.isArray(rows)||!rows.length){el.innerHTML='<p style="font-weight:400;color:var(--mut);margin:4px 0 0">Chưa có ai hoàn thành, bạn có thể là người đầu tiên!</p>';return}rows.forEach((o,i)=>{const r2=document.createElement("div"),b=document.createElement("b");b.textContent=(i+1)+". "+String(o.name||"?").slice(0,20);r2.append(b,document.createTextNode(o.score+" điểm · ⭐"+o.lv+(o.clk?" · 🕓 Tan ca "+o.clk:"")));if(o.id==UID)r2.style.borderColor="var(--red)";el.append(r2)})}catch(e){el.innerHTML='<p style="font-weight:400;color:var(--mut);margin:4px 0 0">Không tải được bảng xếp hạng lúc này.</p>'}}
+const qs=new URLSearchParams(location.search);const ROOM_URL=(qs.get("room")||"").toUpperCase().trim();const IS_HOST=qs.get("host")==="1";
+let ROOM="";
+async function checkRoomName(room,n){if(!room||!apiOn())return false;try{const r=await fetch(SHEET_API+"?action=roomcheck&room="+encodeURIComponent(room)+"&name="+encodeURIComponent(n)+"&id="+encodeURIComponent(UID));const d=await r.json();return !!d.taken}catch(e){return false}}
+async function pushProgress(done){if(!ROOM||!apiOn())return;try{await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"progress",room:ROOM,id:UID,name:S.name,g:G,i:S.i,total:Q.length,score:S.score,ok:S.ok,pp:S.pp,done:!!done})})}catch(e){}}
+async function roomList(room){if(!apiOn())return[];try{const r=await fetch(SHEET_API+"?action=roomlist&room="+encodeURIComponent(room));const d=await r.json();return Array.isArray(d)?d:[]}catch(e){return[]}}
+const OUTFITS=["#3a6fd8","#e0813f","#3aa37b","#8a5cd6","#d6586b","#2bb3b3","#c2467a","#f0a202","#5c6bc0","#43a047","#ef5350","#00897b","#8d6e63","#7e57c2","#d4a017","#26a69a"];
+function hashId(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function waitAvatar(g,color){const sk="#f2c29b",badge=OUTFITS[(hashId(color+"x")+3)%OUTFITS.length];
+const hairF=`<path d="M17 50Q6 100 30 108L38 106L34 58ZM83 50Q94 100 70 108L62 106L66 58Z" fill="#3b2a20"/>`;
+const hairM=`<path d="M25 24Q26 8 40 9Q54 8 55 24Q48 15 40 17Q32 15 25 24Z" fill="#3b2a20"/>`;
+const clip=g=="f"?`<circle cx="73" cy="26" r="5" fill="#ffe27a" stroke="#16233b" stroke-width="1.2"/>`:"";
+return `<svg class="mate wavt" viewBox="0 0 80 100" role="img" aria-label="Nhân viên"><path d="M10 60Q10 38 40 38Q70 38 70 60Z" fill="${color}"/>${g=="f"?hairF:""}<circle cx="40" cy="26" r="15" fill="${sk}"/>${g=="f"?"":hairM}${clip}<circle cx="34" cy="27" r="2" fill="#16233b"/><circle cx="46" cy="27" r="2" fill="#16233b"/><path d="M36 33Q40 36 44 33" stroke="#7a2a1a" stroke-width="2" fill="none"/><rect x="2" y="58" width="76" height="8" rx="3" fill="#8a6b4a"/><rect x="2" y="66" width="6" height="30" fill="#6b5237"/><rect x="72" y="66" width="6" height="30" fill="#6b5237"/><rect x="20" y="44" width="40" height="16" rx="3" fill="${badge}"/><circle cx="40" cy="52" r="2.5" fill="#fff"/></svg>`}
+const AJI_LOGO_B64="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";
+function ajiLogo(){return `<div class="ajilogo"><img src="data:image/png;base64,${AJI_LOGO_B64}" alt="Ajinomoto - Eat Well, Live Well" style="height:54px;display:block"></div>`}
+function genCode(){const C="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=C[Math.floor(Math.random()*C.length)];return s}
+function joinLink(code){return location.origin+location.pathname+"?room="+code}
+function hostRow(o){const pct=o.total?Math.round(o.i/o.total*100):0;const color=OUTFITS[hashId(String(o.id||""))%OUTFITS.length];
+return `<div style="display:flex;gap:10px;align-items:center"><div style="width:44px;flex:none">${waitAvatar(o.g=="f"?"f":"m",color)}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${String(o.name||"?").slice(0,20)}</b><span>${o.done?"✅ Hoàn thành":"Câu "+Math.min(o.i+1,o.total)+"/"+o.total}</span></div><div class="bar" style="margin-top:4px"><i style="width:${o.done?100:pct}%;background:${o.done?"var(--vba)":"var(--pa)"}"></i></div><div style="font-size:12px;color:var(--mut);margin-top:2px">${o.score} điểm · 📈${o.pp||0}</div></div></div>`}
+let hostTimer=null;
+async function roomState(room){if(!apiOn())return{started:false};try{const r=await fetch(SHEET_API+"?action=roomstate&room="+encodeURIComponent(room));return await r.json()}catch(e){return{started:false}}}
+async function startRoom(room){if(!apiOn())return;try{await fetch(SHEET_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"startroom",room:room,id:UID})})}catch(e){}}
+function lobbyChip(o){const color=OUTFITS[hashId(String(o.id||""))%OUTFITS.length];return `<div style="display:flex;flex-direction:column;align-items:center;width:64px"><div style="width:48px">${waitAvatar(o.g=="f"?"f":"m",color)}</div><small style="font-size:11px;font-weight:600;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64px">${String(o.name||"?").slice(0,12)}</small></div>`}
+function hostView(){clearInterval(hostTimer);app.className="center";
+app.innerHTML=`${ajiLogo()}<h1 class="hd">🖥️ Màn hình người dẫn chương trình</h1><p class="lead">Tạo phòng như Kahoot/Quizizz: mọi người vào chờ, bạn bấm Bắt đầu thì ai cũng vào câu 1 cùng lúc.</p><button class="btn" id="mk">Tạo phòng mới</button><div id="rm"></div><p class="lead" style="margin-top:16px"><a href="${location.pathname}">← Quay lại màn chơi</a></p>`;
+$("#mk").onclick=()=>{ROOM=genCode();hostLobby()}}
+function qrUrl(link,size){return "https://api.qrserver.com/v1/create-qr-code/?size="+(size||220)+"x"+(size||220)+"&margin=8&data="+encodeURIComponent(link)}
+function hostLobby(){const link=joinLink(ROOM);
+app.innerHTML=`${ajiLogo()}<div class="ticket"><div class="tb"><p style="margin:0 0 6px;font-size:14px;color:var(--mut)">Mã phòng</p><div class="big" style="font-size:44px;letter-spacing:4px">${ROOM}</div><div style="margin:12px 0"><img src="${qrUrl(link,220)}" width="220" height="220" alt="Mã QR vào phòng ${ROOM}" style="border-radius:12px;border:2px solid var(--ink);background:#fff;padding:8px" onerror="this.style.display='none'"><p style="margin:6px 0 0;font-size:13px;color:var(--mut)">📱 Quét mã để vào phòng</p></div><p style="margin:10px 0 4px;font-size:14px;color:var(--mut)">Hoặc gửi link mời (Zalo/Teams)</p><div style="display:flex;gap:8px"><input id="lk" readonly value="${link}" style="flex:1"><button class="btn" id="cp" style="margin:0;padding:11px 16px">Copy</button></div></div></div><p class="lead" style="margin:16px 0 6px"><b id="cnt">👥 0 người đã vào phòng</b></p><div id="lg" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:70px"></div><button class="btn" id="sta">▶️ Bắt đầu trò chơi cho tất cả</button><p class="lead" style="margin-top:14px;font-size:13px"><a href="?host=1">← Tạo phòng khác</a></p>`;
+$("#cp").onclick=()=>{$("#lk").select();navigator.clipboard&&navigator.clipboard.writeText(link).catch(()=>{});toast("📋 Đã copy link!")};
+const tick=async()=>{const rows=await roomList(ROOM);const lg=$("#lg");if(!lg)return;$("#cnt").textContent="👥 "+rows.length+" người đã vào phòng";lg.innerHTML=rows.length?rows.map(lobbyChip).join(""):'<p style="font-weight:400;color:var(--mut)">Chưa có ai vào, gửi link hoặc mã phòng cho mọi người nhé!</p>'};
+tick();hostTimer=setInterval(tick,2500);
+$("#sta").onclick=async()=>{$("#sta").disabled=true;$("#sta").textContent="Đang bắt đầu…";await startRoom(ROOM);clearInterval(hostTimer);hostLive()}}
+function hostLive(){app.innerHTML=`${ajiLogo()}<h1 class="hd" style="font-size:26px">🖥️ Theo dõi trực tiếp · Phòng ${ROOM}</h1><div class="lb" id="hb" style="margin-top:12px"></div><p class="lead" style="margin-top:14px;font-size:13px"><a href="?host=1">← Tạo phòng khác</a></p>`;
+$("#hb").insertAdjacentHTML("beforebegin",'<b style="font:800 18px \'Baloo 2\',sans-serif">👥 Tiến độ người chơi</b>');
+const tick=async()=>{const rows=await roomList(ROOM);rows.sort((a,b)=>(b.score-a.score)||(b.i-a.i));const hb=$("#hb");if(!hb)return;hb.innerHTML=rows.length?rows.map(hostRow).join(""):'<p style="font-weight:400;color:var(--mut)">Chưa có ai tham gia.</p>'};
+tick();hostTimer=setInterval(tick,3000)}
+let S,fix,G="m",SIT=false;
+function rnd(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){if(IS_HOST){hostView();return}SIT=false;app.className="center";app.innerHTML=`<div style="display:flex;justify-content:center;align-items:flex-end;gap:14px"><div class="bossbox" style="margin:0;width:120px">${boss("idle")}</div><div class="emp" id="pv" style="width:92px">${emp("happy")}</div></div><h1 class="hd">Sếp giao việc 📋</h1><p class="lead">Bạn vào vai nhân viên mới của SPD Food. Hôm nay sếp giao 10 nhiệm vụ. Việc nào cũng bắt buộc phải dùng <b>VBA</b> hoặc <b>Power Automate</b>. 5 cấp bậc từ thực tập sinh đến trưởng phòng, lên cấp càng cao câu hỏi càng khó! Hôm nay là <b>thứ Sáu</b>, mai là cuối tuần! Làm đúng thì nhanh gọn, làm sai mất thêm 12 phút, lại còn bị NCC, nhà máy, sếp gọi và hối đủ kiểu (mỗi sự cố bạn tự chọn cách xử lý: làm kỹ thì mất thời gian nhưng được điểm đánh giá, bỏ mặc thì hậu quả còn lớn hơn). Điểm đánh giá càng cao càng được thăng chức. Bây giờ là 14:00, giờ về là <b>16:00</b>. Chưa xong là phải <b>mang việc về nhà</b> làm!</p><div class="tools"><div>${mascot("VBA")}Robot VBA</div><div>${mascot("PA")}Flow Power Automate</div></div><div class="gsel"><button class="gb${G=="m"?" on":""}" data-g="m">👨 Nam</button><button class="gb${G=="f"?" on":""}" data-g="f">👩 Nữ</button></div><input id="room" maxlength="8" placeholder="Mã phòng (nếu có)" aria-label="Mã phòng" style="max-width:200px;text-transform:uppercase"><br><input id="nm" maxlength="20" placeholder="Tên của bạn" aria-label="Tên của bạn"><div id="nmerr" style="color:var(--red);font-size:13px;font-weight:600;min-height:18px"></div><br><button class="btn" id="go">Nhận việc</button><div id="lb" class="lb"></div><p class="lead" style="margin-top:18px;font-size:13px"><a href="?host=1">🖥️ Tôi là người dẫn chương trình → Tạo phòng chơi</a></p>`;
+$("#room").value=ROOM_URL;
+board($("#lb"));document.querySelectorAll(".gb").forEach(b=>b.onclick=()=>{G=b.dataset.g;document.querySelectorAll(".gb").forEach(x=>x.classList.toggle("on",x===b));$("#pv").innerHTML=emp("happy")});$("#go").onclick=async()=>{const nm=($("#nm").value||"").trim();const rc=($("#room").value||"").trim().toUpperCase();if(!nm){$("#nmerr").textContent="Nhập tên để bắt đầu nhé!";return}$("#go").disabled=true;$("#go").textContent="Đang kiểm tra tên…";if(await nameTaken(nm)||(rc&&await checkRoomName(rc,nm))){$("#nmerr").textContent="Tên này đã có người dùng, đổi tên khác giúp nhé (vd thêm tên phòng ban).";$("#go").disabled=false;$("#go").textContent="Nhận việc";return}ROOM=rc;S={i:0,score:0,streak:0,m:0,pp:0,t:0,ev:{},ok:0,name:nm};if(ROOM){pushProgress(false);waitScreen()}else mission()}}
+let waitTimer=null;
+function waitScreen(){clearInterval(waitTimer);app.className="center";
+app.innerHTML=`${ajiLogo()}<div class="emp" style="width:120px;margin:0 auto">${emp("happy")}</div><h1 class="hd" style="margin-top:8px">Đã vào phòng ${ROOM}! ✅</h1><p class="lead" id="wtxt">Đang chờ người dẫn chương trình bắt đầu<span id="dots">...</span></p><div id="lg2" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:60px;margin-top:10px"></div>`;
+let dn=0;const dotT=setInterval(()=>{dn=(dn+1)%4;const d=$("#dots");if(d)d.textContent=".".repeat(dn)||"";else clearInterval(dotT)},500);
+const tick=async()=>{const st=await roomState(ROOM);if(st&&st.started){clearInterval(waitTimer);clearInterval(dotT);mission();return}const rows=await roomList(ROOM);const lg=$("#lg2");if(lg)lg.innerHTML=rows.map(lobbyChip).join("")}
+tick();waitTimer=setInterval(tick,2000)}
+let qStart=0,qTimer=null;
+function mission(){const q=Q[S.i],T=TOOL[q.t];SIT=S.i>0;const nt=ti();if(nt>S.t)setTimeout(()=>toast("🎉 Thăng chức: "+TT[nt][0]),1300);S.t=nt;fix=rnd(q.o.map((t,i)=>({t,ok:i==0})));app.className="";
+app.innerHTML=`${hud()}<div class="scene"><div class="win" style="background:${sky()}">Thứ Sáu 🎉</div><div class="clock" style="color:${S.m>120?"var(--red)":"var(--ink)"}">🕓 ${clk()}</div><div class="plant">🪴</div><div class="crew">${[0,1,2,3].map(mate).join("")}</div><div class="stage"><div class="bossbox${S.i==0?" walk":""}" id="bb">${boss("idle")}</div><div class="bubble">${S.i==0?"Hôm nay thứ Sáu, mai là cuối tuần! Xong trước 16:00 (giờ về), không kịp thì mang việc về nhà nhé 😈<br><br>":S.m>120?"Quá 16:00 rồi, chuẩn bị bê laptop về nhà nhé! 💼🏠<br><br>":""}${q.b}</div></div><div class="desk"><div class="emp" id="em">${emp("idle")}</div><div class="say" id="sy">Dạ, em làm ngay ạ! 🫡</div></div><div class="deskitems">💻☕</div></div><div class="ticket"><div class="th"><div class="t"><b>${"⭐".repeat(Math.floor(S.i/2)+1)} Cấp ${Math.floor(S.i/2)+1} · Việc ${S.i+1}/${Q.length}</b><span>${T.txt}</span></div><span id="qtm" class="qtm">⏱ 0s</span>${q.t=="ANY"?mascot("VBA")+mascot("PA"):mascot(q.t)}</div><div class="tb"><p class="q">${q.q}</p><div id="os">${fix.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${o.t}</span></button>`).join("")}</div><div id="fb"></div></div></div>`;
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>ans(+b.dataset.i,b));
+clearInterval(qTimer);qStart=Date.now();const qel=$("#qtm");if(qel){qTimer=setInterval(()=>{const e2=$("#qtm");if(e2)e2.textContent="⏱ "+Math.floor((Date.now()-qStart)/1000)+"s"},1000)}
+if(EV[S.i]&&!S.ev[S.i])showEv();else if(S.i%2==0)toast("⭐ Cấp "+(S.i/2+1))}
+function fxBurst(el,ok){const r=el.getBoundingClientRect(),em=ok?["⚡","📄","✉️","✅","⭐","🎉","☕","📈","💸"]:["💥","🍅","💦","❌"];for(let n=0;n<(ok?18:6);n++){const s=document.createElement("span");s.className="fx";s.textContent=em[n%em.length];s.style.left=r.left+r.width/2+"px";s.style.top=r.top+r.height/2+"px";s.style.setProperty("--x",(Math.random()*240-120)+"px");s.style.setProperty("--y",(-60-Math.random()*120)+"px");s.style.setProperty("--r",(Math.random()*360-180)+"deg");document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function ans(i,btn){clearInterval(qTimer);const q=Q[S.i],good=fix[i].ok,secs=(Date.now()-qStart)/1000,speedBonus=good?Math.max(0,Math.round(50*(1-secs/20))):0;document.querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;if(fix[k].ok)b.classList.add("ok")});
+if(good){S.ok++;S.streak++;S.score+=100+(S.streak>1?(S.streak-1)*20:0)+speedBonus;S.m+=2;S.pp+=10}else{btn.classList.add("no");S.streak=0;S.m+=12}
+fxBurst(btn,good);$("#bb").innerHTML=boss(good?"happy":"mad");
+const me=$("#em");me.innerHTML=emp(good?"happy":"sad");me.classList.add(good?"jump":"wob");$("#sy").textContent=pick(good?YES:NO);
+if(good){document.body.classList.add("flash");setTimeout(()=>document.body.classList.remove("flash"),700);toast((S.streak>2?"COMBO ×"+S.streak+"! 🔥 ":"")+"+"+(100+(S.streak>1?(S.streak-1)*20:0))+" điểm"+(speedBonus>0?" +"+speedBonus+" nhanh tay ⚡":"")+"!")}else{$("#bb").classList.add("wob");toast("Ối! 💥 +12 phút ⏰")}
+const who=q.t=="PA"?"PA":"VBA",last=S.i==Q.length-1,dead=S.m>=180;
+$("#fb").innerHTML=`<div class="fb">${mascot(who)}<div><b>${good?"Chuẩn rồi! Sếp gật đầu.":"Sai rồi, sếp đang nhìn em đấy!"}</b><br>${q.e}</div></div><button class="btn" id="nx">${dead?"Xem kết quả":last?"Nộp báo cáo":"Việc tiếp theo"}</button>`;
+if(ROOM)pushProgress(false);$("#nx").focus();$("#nx").onclick=()=>{S.i++;(dead||S.i>=Q.length)?end(dead):mission()}}
+function end(dead){if(ROOM)pushProgress(true);app.className="center";const n=S.ok;let r=n==10?["Trưởng phòng Automation","🏆"]:n>=8?["Chuyên viên Automation","🥇"]:n>=5?["Nhân viên chính thức","👍"]:["Thực tập sinh","📚"];
+r=[TT[ti()][0],TT[ti()][1]];if(dead)r=["Ôm laptop về nhà","😵"];
+app.innerHTML=`<div style="display:flex;justify-content:center;align-items:flex-end;gap:14px"><div class="bossbox" style="margin:0;width:120px">${boss(n>=8&&!dead?"happy":dead?"mad":"idle")}</div><div class="emp" style="width:92px">${emp(dead?"sad":n>=8?"happy":"idle")}</div></div><h2 class="hd">${r[1]} ${r[0]}</h2><p class="lead">${dead?`${S.name} làm đến 17:00 mới xong ${S.i}/${Q.length} việc. Sếp bảo: “Thôi, bê laptop về nhà làm nốt cuối tuần nhé!” 😈`:n==10?`${S.name} chinh phục cả 5 cấp, đúng cả 10 việc. Sếp tăng lương (trong tưởng tượng).`:`${S.name} hoàn thành báo cáo. Sếp hẹn một buổi workshop nữa để ôn.`}</p><div class="big">${S.score}</div><div class="stats"><span>Đúng ${n}/${Q.length}</span><span>⭐ Cấp ${Math.floor(Math.min(S.i,Q.length-1)/2)+1}/5</span><span>📈 ${Math.max(0,S.pp)} điểm đánh giá</span><span>Tan ca lúc ${clk()}</span></div><p class="lead"><b>${S.m>120?"Chưa xong trước 16:00 nên phải mang việc về nhà, cuối tuần làm nốt nhé! 💼🏠":"Xong trước 16:00, tan ca đúng giờ, cuối tuần thảnh thơi! 🎉🏖️"}</b></p><p class="lead">Nhớ nhé: tự động hóa chỉ ổn định khi dữ liệu đầu vào được chuẩn hóa, ví dụ tên file MãNCC_SốPO và mã NCC khớp giữa Excel, VBA và flow.</p><div class="cmp"><div>Làm tay thủ công<span>~125 phút</span><i style="width:100%"></i></div><div>VBA + Power Automate<span>~10–15 phút</span><i style="width:12%"></i></div><p>Tiết kiệm khoảng 85–90% thời gian mỗi lần xuất PDF và gửi PO. Việc lặp lại giao cho máy, người làm việc có giá trị hơn: xử lý sự cố và trao đổi với NCC.</p></div><div id="lb" class="lb"></div><button class="btn" id="re">Chơi lại</button>`;
+save(Math.floor(Math.min(S.i,Q.length-1)/2)+1).then(()=>board($("#lb"),20));$("#re").onclick=start;if(!dead&&n>=8)for(let k=0;k<6;k++)setTimeout(()=>fxBurst($(".big"),true),k*250)}
+const TT=[["Thực tập sinh","📚"],["Nhân viên","👍"],["Chuyên viên","🥉"],["Senior","🥈"],["Leader","🥇"],["Trưởng phòng Automation","🏆"]],TH=[0,25,50,80,110,140];
+function ti(){let t=0;TH.forEach((v,i)=>{if(S.pp>=v)t=i});return t}
+function hud(){return `<div class="hud"><span>${S.name}</span><span class="sp"></span><span>Điểm: ${S.score}</span><span>${S.streak>1?"🔥×"+S.streak:""}</span><span>📈 ${Math.max(0,S.pp)} · ${TT[ti()][0]}</span><span>⏰ Tan ca 16:00</span><span>⭐ Cấp ${Math.floor(S.i/2)+1}/5</span><div class="bar"><i style="width:${S.i/Q.length*100}%"></i></div></div>`}
+const EV={};
+Object.assign(EV,{
+1:{k:"call",who:"Bên sản xuất",a:1,msg:"Lô nguyên liệu về trễ 1 ngày, dây chuyền sắp phải dừng! Nhờ xác nhận lại lịch giao giúp em.",sy:"Trễ hàng à?! Em phải làm sao đây 😵",o:[
+{t:"Gọi NCC chốt lại lịch giao, báo sản xuất xếp lại ca",m:6,p:20,r:"Em gọi NCC chốt lịch giao mới rồi báo sản xuất xếp lại ca. Dây chuyền không phải dừng."},
+{t:"Nhắn Teams trấn an sản xuất, hẹn gọi NCC sau",m:3,p:8,r:"Tạm yên, nhưng lịch giao vẫn chưa được chốt với NCC."},
+{t:"Không nghe máy, để sau",m:0,p:0,r:"Em để chuông reo, tiếp tục làm việc đang dở…",x:{m:14,p:-25,r:"Dây chuyền phải dừng một đoạn, bên sản xuất báo thẳng lên sếp. Sếp gọi em vào giải trình, mất thêm thời gian và bị trừ điểm đánh giá!"}}]},
+4:{k:"mail",who:"NCC",subj:"Khiếu nại: PO giao thiếu 2 pallet",msg:"Kính gửi anh/chị, đợt giao vừa rồi bên em kiểm đếm thiếu 2 pallet so với PO. Nhờ phản hồi sớm trong hôm nay ạ.",sy:"Mail dài dằng dặc... em viết sao đây 📧",o:[
+{t:"Kiểm tra số liệu rồi soạn mail trả lời đầy đủ",m:5,p:18,r:"Em đối chiếu phiếu nhập kho, trả lời NCC rõ ràng kèm số liệu. NCC hài lòng."},
+{t:"Trả lời nhanh “đã nhận, sẽ phản hồi sau”",m:2,p:6,r:"NCC tạm yên tâm, nhưng em vẫn còn nợ họ một mail đầy đủ."},
+{t:"Chưa đọc kịp, bỏ qua mail",m:0,p:0,r:"Em đánh dấu chưa đọc và làm tiếp…",x:{m:12,p:-20,r:"NCC chờ không thấy trả lời, gửi mail CC thẳng cho sếp. Sếp gọi em lên hỏi vì sao chưa phản hồi, phải giải thích lại từ đầu!"}}]},
+6:{k:"multi",list:[["🏭","Bên sản xuất","PO của em đâu, dây chuyền đang chờ!"],["📦","Kho","Hàng NCC về chưa, xe đang đợi ngoài cổng!"],["💼","Sếp","Báo cáo tiến độ sao chưa thấy?"]],sy:"Ai cũng hối hết trơn 😭",o:[
+{t:"Ưu tiên theo mức khẩn, trả lời từng bên ngắn gọn",m:8,p:20,r:"Em trả lời lần lượt từng bên: sản xuất, kho rồi sếp. Ai cũng biết mốc thời gian cụ thể."},
+{t:"Chỉ trả lời sếp trước, hai bên kia để sau",m:4,p:5,r:"Sếp yên tâm, còn hai bên kia vẫn đang chờ…",x:{m:4,p:-8,r:"Sản xuất và Kho nhắn lại gắt hơn, em phải trả lời bù."}},
+{t:"Tắt thông báo, làm tiếp việc đang dở",m:0,p:0,r:"Em tắt thông báo để tập trung…",x:{m:16,p:-25,r:"Cả ba bên kéo nhau vào nhóm chat báo sếp. Sếp gọi em lên giải trình vì sao không ai thấy em trả lời!"}}]},
+8:{k:"chase",who:"PIC Chất lượng (QA)",msg:"Em nhờ QA xác nhận kết quả kiểm lô hàng lỗi từ sáng mà chưa thấy trả lời…",sy:"Giá mà có flow tự nhắc PIC… 🥲",o:[
+{t:"Nhắn Teams kèm hạn chót rõ ràng, rồi gọi nhắc",m:5,p:15,r:"QA trả lời ngay sau khi thấy hạn chót. Em chốt được kết quả kiểm lô."},
+{t:"Nhắn Teams một lần rồi chờ",m:2,p:3,r:"Em nhắn một câu rồi chờ…",x:{m:4,p:-5,r:"QA vẫn chưa rep, em phải hối lại lần nữa."}},
+{t:"Tự đoán kết quả, làm tiếp không chờ QA",m:0,p:0,r:"Em tự đoán kết quả để kịp tiến độ…",x:{m:14,p:-25,r:"Kết quả tự đoán bị sai. Sếp gọi em giải trình vì quyết định khi chưa có xác nhận của QA!"}}]}});
+
+function tick(){const c=$(".clock");c.textContent="🕓 "+clk();c.style.color=S.m>120?"var(--red)":"var(--ink)";$(".win").style.background=sky();$(".hud").outerHTML=hud()}
+function res(r,m,p){return `<div class="mail"><p>${r}</p><p><b>${m?"⏱ -"+m+" phút":"⏱ chưa mất thời gian"}</b> · <b style="color:${p<0?"var(--red)":p>0?"var(--vba)":"inherit"}">📈 ${p>0?"+":""}${p} điểm đánh giá</b></p></div>`}
+function showEv(){const e=EV[S.i],k=e.k,IC={call:"☎️",mail:"✉️",multi:"📣",chase:"⏳"};
+const H={call:"Sự cố · "+e.who+" gọi",mail:"Email · "+e.who+" gửi",multi:"Bị nhiều bên hối cùng lúc",chase:"Hối PIC phản hồi · "+e.who}[k];
+const B={call:"Có điện thoại kìa! Chọn cách xử lý, nhớ <b>16:00</b> là giờ về đấy!",mail:"Có mail khiếu nại! Chọn cách trả lời, nhớ <b>16:00</b> là giờ về đấy!",multi:"Nhiều bên đang hối em đấy, chọn cho khéo kẻo sếp nổi nóng!",chase:"Phải có phản hồi của PIC mới chốt được việc. Em tính sao?"}[k];
+$(".th .t b").textContent=IC[k]+" "+H;$(".th .t span").textContent="Em tự chọn cách xử lý";$(".bubble").innerHTML=B;
+if(k=="multi")$("#bb").innerHTML=boss("mad");
+const me=$("#em");me.innerHTML=emp("conf");me.classList.add("wob");$("#sy").textContent=e.sy;
+const body={call:`<div class="call"><div class="av">${mate(e.a)}<span class="ring">📞</span></div><div><b>${e.who}</b><p>“${e.msg}”</p></div></div>`,mail:`<div class="mail"><small>Từ: ${e.who}</small><br><b>${e.subj}</b><p>${e.msg}</p></div>`,multi:`<div class="msgs">${(e.list||[]).map(x=>`<div><span>${x[0]}</span><b>${x[1]}:</b> ${x[2]}</div>`).join("")}</div>`,chase:`<div class="mail"><b>${e.who}</b><p>${e.msg}</p><p>Trạng thái: <b>Chưa phản hồi ⏳</b></p></div>`}[k];
+$(".tb").innerHTML=body+`<div id="ch">${e.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${"ABC"[i]}</span><span>${o.t}<br><small>${o.m?"⏱ khoảng "+o.m+" phút":"⏱ không mất thời gian ngay"}</small></span></button>`).join("")}</div>`;
+document.querySelectorAll("#ch .opt").forEach(b=>b.onclick=()=>{document.querySelectorAll("#ch .opt").forEach(x=>x.disabled=true);evRes(e.o[+b.dataset.i])})}
+function evRes(o){S.ev[S.i]=1;S.m+=o.m;S.pp+=o.p;if(ROOM)pushProgress(false);tick();toast(o.p>=10?"👍 Xử lý tốt!":o.x?"🤞 Hy vọng ổn…":"😅 Tạm ổn");
+$("#em").classList.remove("wob");$("#em").innerHTML=emp(o.p>=10?"happy":"idle");$("#sy").textContent=o.p>=10?"Xong gọn, em giỏi quá 😎":"Hy vọng không sao…";
+$(".tb").innerHTML=res(o.r,o.m,o.p)+(o.x?'<p class="lead" id="wt">⏳ Một lúc sau…</p>':'<button class="btn" id="go2">Tiếp tục</button>');
+if(o.x)setTimeout(()=>{S.m+=o.x.m;S.pp+=o.x.p;tick();toast("💥 -"+o.x.m+" phút, -"+Math.abs(o.x.p)+" điểm");const bb=$("#bb");bb.innerHTML=boss("mad");bb.classList.add("wob");const me=$("#em");me.innerHTML=emp("sad");me.classList.add("wob");$("#sy").textContent="Xong phim rồi… 😱";$(".bubble").innerHTML="Vào phòng giải trình ngay! Sao để xảy ra chuyện này?";$(".tb").innerHTML=res(o.x.r,o.x.m,o.x.p)+'<button class="btn" id="go2">Tiếp tục</button>';$("#go2").onclick=mission},1800);else $("#go2").onclick=mission}
+async function fetchQuestions(){if(!apiOn())return null;try{const req=(async()=>{const r=await fetch(SHEET_API+"?action=questions");const d=await r.json();return Array.isArray(d)&&d.length===10?d:null})();const timeout=new Promise(res=>setTimeout(()=>res(null),4000));return await Promise.race([req,timeout])}catch(e){return null}}
+app.innerHTML='<p class="lead" style="margin-top:60px">Đang tải…</p>';
+(async()=>{const cq=await fetchQuestions();if(cq)Q.splice(0,10,...cq.map(x=>({t:(x.t=="VBA"||x.t=="PA")?x.t:"ANY",b:x.b,q:x.q,o:x.o,e:x.e})));start()})();
+</script>
+</body>
+</html>
