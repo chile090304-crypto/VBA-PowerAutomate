@@ -269,5 +269,6 @@ async function fetchQuestions(){if(!apiOn())return null;try{const req=(async()=>
 app.innerHTML='<p class="lead" style="margin-top:60px">Đang tải…</p>';
 (async()=>{const cq=await fetchQuestions();if(cq)Q.splice(0,10,...cq.map(x=>({t:(x.t=="VBA"||x.t=="PA")?x.t:"ANY",b:x.b,q:x.q,o:x.o,e:x.e})));start()})();
 </script>
+   <script src="rewards.js"></script>
 </body>
 </html>
