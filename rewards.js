@@ -137,6 +137,19 @@
     setTimeout(() => c.classList.remove(cls), 1000);
   }
 
+  /* ---------- Sửa avatar nữ bị hói (màn chờ phòng, màn host, bảng chọn người rủ) ---------- */
+  window.waitAvatar = function (g, color) {
+    const sk = "#f2c29b", hair = "#3b2a20";
+    const badge = OUTFITS[(hashId(color + "x") + 3) % OUTFITS.length];
+    const f = g == "f";
+    // tóc dài phía sau đầu (nữ) / tóc ngắn phía trên (nam)
+    const back = f ? `<path d="M22 26Q20 4 40 4Q60 4 58 26L62 50Q52 46 50 40L30 40Q28 46 18 50Z" fill="${hair}"/>` : "";
+    const front = f
+      ? `<path d="M25 25Q26 8 40 9Q54 8 55 25Q47 14 40 18Q33 14 25 25Z" fill="${hair}"/><circle cx="53" cy="15" r="4" fill="#ffe27a" stroke="#16233b" stroke-width="1.2"/>`
+      : `<path d="M25 24Q26 8 40 9Q54 8 55 24Q48 15 40 17Q32 15 25 24Z" fill="${hair}"/>`;
+    return `<svg class="mate wavt" viewBox="0 0 80 100" role="img" aria-label="Nhân viên"><path d="M10 60Q10 38 40 38Q70 38 70 60Z" fill="${color}"/>${back}<circle cx="40" cy="26" r="15" fill="${sk}"/>${front}<circle cx="34" cy="27" r="2" fill="#16233b"/><circle cx="46" cy="27" r="2" fill="#16233b"/><path d="M36 33Q40 36 44 33" stroke="#7a2a1a" stroke-width="2" fill="none"/><rect x="2" y="58" width="76" height="8" rx="3" fill="#8a6b4a"/><rect x="2" y="66" width="6" height="30" fill="#6b5237"/><rect x="72" y="66" width="6" height="30" fill="#6b5237"/><rect x="20" y="44" width="40" height="16" rx="3" fill="${badge}"/><circle cx="40" cy="52" r="2.5" fill="#fff"/></svg>`;
+  };
+
   /* ---------- 1. Đồng hồ câu hỏi + gợi ý câu thưởng ---------- */
   function updQ() {
     const e = $("#qtm");
